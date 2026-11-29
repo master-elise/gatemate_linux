@@ -1,0 +1,102 @@
+diff --git a/make.py b/make.py
+index 9f224d0..d37f1e2 100755
+--- a/make.py
++++ b/make.py
+@@ -60,7 +60,9 @@ def get_supported_boards():
+             board_classes[name] = obj
+     return board_classes
+ 
+-def get_buildroot_base_defconfig():
++def get_buildroot_base_defconfig(with_main_ram=False, board_name=None):
++    if board_name == "colognechip_gatemate_evb":
++        return "litex_vexriscv_gatemate_8mb_defconfig"
+     return "litex_vexriscv_defconfig"
+ 
+ def get_buildroot_config_overrides(
+@@ -155,8 +157,10 @@ def generate_buildroot_defconfig(
+     with_aes      = False,
+     with_fpu      = False,
+     with_nfs_root = False,
++    with_main_ram = False,
++    board_name    = None,
+ ):
+-    base_defconfig = get_buildroot_base_defconfig()
++    base_defconfig = get_buildroot_base_defconfig(with_main_ram=with_main_ram, board_name=board_name)
+     base_path      = os.path.join(
+         os.path.dirname(__file__),
+         "buildroot",
+@@ -213,6 +217,7 @@ def main():
+     parser.add_argument("--load",           action="store_true",         help="Load bitstream (to SRAM).")
+     parser.add_argument("--flash",          action="store_true",         help="Flash bitstream/images (to Flash).")
+     parser.add_argument("--doc",            action="store_true",         help="Build documentation.")
++    parser.add_argument("--no-compile-software", action="store_true",    help="Skip BIOS compilation (gateware only).")
+     parser.add_argument("--with-cpu-jtag-debug", action="store_true",
+         help="Connect CPU debug to a Xilinx USER chain (requires --with-privileged-debug).")
+     parser.add_argument("--cpu-jtag-debug-chain", default=4, type=int, choices=range(1, 5),
+@@ -227,6 +232,9 @@ def main():
+     parser.add_argument("--rootfs",         default="ram0",              help="Location of the RootFS.",
+         choices=["ram0", "mmcblk0p2", "nfs"]
+     )
++    parser.add_argument("--with-main-ram",  action="store_true",         help="Use integrated main RAM instead of HyperRAM (for 8MB Gatemate).")
++    parser.add_argument("--main-ram-size",  default=8 * 1024 * 1024, type=int,
++        help="Size of integrated main RAM (default: 8MB).")
+     parser.add_argument("--nfs-root",       default="/srv/nfs/litex-vexriscv",
+         help="NFS exported root directory when using --rootfs=nfs.")
+     parser.add_argument("--nfs-options",    default="vers=3,tcp,nolock",
+@@ -339,10 +347,25 @@ def main():
+         if "ps_ddr" in board.soc_capabilities:
+             soc_kwargs.update(with_ps_ddr=True)
+ 
++        # 8MB integrated main RAM (Gatemate without HyperRAM)
++        if args.with_main_ram:
++            soc_kwargs["integrated_main_ram_size"] = args.main_ram_size
++            soc_kwargs["with_l2_cache"] = False
++
+         # SoC creation -----------------------------------------------------------------------------
+         soc = SoCLinux(board.soc_cls, **soc_kwargs)
+         board.platform = soc.platform
+ 
++        # Gatemate 8MB: move OpenSBI region to fit within 8 MB RAM
++        if board_name == "colognechip_gatemate_evb" and "opensbi" in soc.bus.regions:
++            main_ram_base = soc.bus.regions["main_ram"].origin
++            main_ram_size = soc.bus.regions["main_ram"].size
++            opensbi_size  = soc.bus.regions["opensbi"].size
++            # Place OpenSBI at the end of main RAM
++            new_origin = main_ram_base + main_ram_size - opensbi_size
++            soc.bus.regions["opensbi"].origin = new_origin
++            print(f"Gatemate 8MB: moved OpenSBI region to 0x{new_origin:x}")
++
+         # SoC constants ----------------------------------------------------------------------------
+         for k, v in board.soc_constants.items():
+             soc.add_constant(k, v)
+@@ -407,7 +430,8 @@ def main():
+             output_dir   = os.path.join("build", board_name),
+             bios_console = "lite",
+             csr_json     = os.path.join(build_dir, "csr.json"),
+-            csr_csv      = os.path.join(build_dir, "csr.csv")
++            csr_csv      = os.path.join(build_dir, "csr.csv"),
++            compile_software = not args.no_compile_software,
+         )
+         builder.build(**build_kwargs)
+ 
+@@ -419,6 +443,8 @@ def main():
+             with_aes      = VexRiscvSMP.aes_instruction,
+             with_fpu      = VexRiscvSMP.with_fpu,
+             with_nfs_root = args.rootfs == "nfs",
++            with_main_ram = args.with_main_ram,
++            board_name    = board_name,
+         )
+         print(f"Buildroot defconfig: {buildroot_defconfig_file}")
+         print(f"Buildroot base defconfig: {buildroot_base_defconfig}")
+@@ -441,7 +467,10 @@ def main():
+         soc.combine_dtb(board_name, fdtoverlays)
+ 
+         # boot.json --------------------------------------------------------------------------------
+-        shutil.copyfile(f"images/boot_{args.rootfs}.json", "images/boot.json")
++        if board_name == "colognechip_gatemate_evb":
++            shutil.copyfile("images/boot_gatemate_8mb.json", "images/boot.json")
++        else:
++            shutil.copyfile(f"images/boot_{args.rootfs}.json", "images/boot.json")
+ 
+         # PCIe Driver ------------------------------------------------------------------------------
+         if "pcie" in board.soc_capabilities:

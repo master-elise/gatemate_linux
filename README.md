@@ -1,4 +1,22 @@
-# Linux on CologneChip Gatemate
+# Linux on CologneChip Gatemate Evaluation Board
+
+The challenge with running Linux on a 8 MB RAM evaluation board is that not only 
+current Linux kernels are way larger than the allocated size with the default
+compilation option, but also that the bootloader (OpenSBI) is hardcoded to boot at
+the 16 MB limit, see ``linux-on-litex-vexriscv/buildroot-2026.11-rc2/output/build/opensbi-1.3.1-linux-on-litex-vexriscv/platform/litex/vexriscv/objects.mk`` stating
+```
+FW_TEXT_START=0x40F00000
+FW_JUMP_FDT_ADDR=0x40EF0000
+FW_PAYLOAD_FDT_ADDR=0x40EF0000
+```
+which must be updated to avoid jumping beyond the available 8 MB and avoid a bus error.
+
+So the two tasks are to configure the bootloader to not access beyond 8 MB and shrink the Linux
+kernel size to fit in 8 MB RAM. The root filesystem is expected to be executed from the SD card.
+
+But first synthesize the microcontroller core itself with its peripherals.
+
+## VexRISC-V synthesis
 
 Install https://www.scala-sbt.org/1.x/docs/Installing-sbt-on-Linux.html#Installing+sbt+on+Linux 
 to install ``sbt`` (see section Debian)
@@ -8,7 +26,7 @@ Install the Gatemate synthesis tools from https://github.com/YosysHQ/oss-cad-sui
 export PATH=$PATH:$HOME/oss-cad-suite/bin
 ```
 
-Add https://github.com/litex-hub/linux-on-litex-vexriscv to the litex install 
+Add https://github.com/litex-hub/linux-on-litex-vexriscv to the ``litex`` install 
 
 ```
 cd linux-on-litex-vexriscv
@@ -16,11 +34,9 @@ cd linux-on-litex-vexriscv
 openFPGALoader --board gatemate_evb_jtag --index-chain 0 --bitstream build/colognechip_gatemate_evb/gateware/colognechip_gatemate_evb.bit
 ```
 
-Serial port on top pins of PMODB (``/dev/ttyUSB2``) for the RISC-V console
-
-SD card on PMODA
-
 ## Buildroot:
+
+We have selected the latest stable Buildroot by downloading ``buildroot-2026.11-rc2``. From there:
 
 ```
 export BR2_EXTERNAL=$HOME/linux-on-litex-vexriscv/buildroot
@@ -40,9 +56,10 @@ Ethernet and wireless support. Remove IPv6 support, USB and HID. These changes a
 summarized in the ``linux_dot_config`` which can be copied in the Buildroot 2026.08.2
 to overwrite ``output/build/linux-6.12/.config``.
 
-Edit on the first partition of the SD card image, or in the ``images/`` subdirectory (of
-``linux-on-litex-vexriscv``, not Buildroot) and edit ``boot.json`` to shrink addresses below 
-the 8 MB limit. Since ``Image`` is 6005040 bytes, we try and adapt to the 8 MB of the CologneChip 
+The memory layout is defined in JSON files found in the ``images/`` subdirectory of
+``linux-on-litex-vexriscv`` (not Buildroot): update ``boot.json`` to shrink addresses below 8 MB.
+On the hardware, this file is also found on the first partition of the SD card image.
+Since ``Image`` is 6005040 bytes, we try and adapt to the 8 MB of the CologneChip 
 Gatemate Evluation board, by squeezing Linux and the bootloader:
 ```
 {
@@ -51,11 +68,177 @@ Gatemate Evluation board, by squeezing Linux and the bootloader:
         "opensbi.bin" : "0x405c0000"
 }
 ```
+Make sure the ``sim.py`` is loading the right JSON file: for example
+```
+ram_init = get_mem_data("images/boot_8mb.json", endianness="little", offset=0x40000000)
+```
+uses ``boot_8mb.json`` instead of the default ``boot.json``.
 
-``./sim.py`` executes Linux in the 64 MB RAM simulation environment and states
+The default ``./sim.py --cpu-count=1`` executes Linux in the 64 MB RAM simulation environment 
+and states during Linux kernel boot
 ```
 [    0.124570] Memory: 49856K/65536K available (6779K kernel code, 572K rwdata, 1046K rodata, 273K init, 242K bss, 15220K reserved, 0K cma-reserved)
 ```
+which informs on the memory layout, showing that indeed the kernel must fit in RAM.
+
+The boot sequence completes with loading the root filesystem and a login prompt. However, this
+sequence is not representative of the 8 MB Gatemate evaluation board. We will see that the
+bootloader is hardcoded to access a memory range beyond 8 MB, and hence the simulation on a 64 MB
+RAM system is cheating, even though we think we are only using the first 8 MB.
+
+## OpenSBI bootloader
+
+Check in ``linux-on-litex-vexriscv/buildroot-2026.11-rc2`` that
+```
+riscv64-unknown-elf-objdump -h output/images/fw_jump.elf | grep 04
+  0 .text         0001a460  0000000040780000  0000000040780000  00001000  2**3
+  1 .rodata       00002490  000000004079b000  000000004079b000  0001c000  2**3
+  2 .rela.dyn     00000000  000000004079e000  000000004079e000  0001f000  2**3
+  3 .data         00000620  00000000407a0000  00000000407a0000  0001f000  2**3
+  4 .bss          00000978  00000000407a1000  00000000407a1000  0001f620  2**3
+```
+all lie in the sub-8 MB region (0x40800000)
+
+OpenSBI is linked at 0x40F00000 (beyond the 8 MB range) so that ``sim.py`` must reposition 
+the region as defined in ``ROM_BOOT_ADDRESS`` 
+
+The updates are implemented in ``buildroot-2026.11-rc2/output/build/opensbi-1.3.1-linux-on-litex-vexriscv/platform/litex/vexriscv/objects.mk``
+with
+```
+  30 #PLATFORM_RISCV_ISA = rv32ima                                         
+  31 #PLATFORM_RISCV_CODE_MODEL = medany                                   
+  32                                                                       
+  33 # Blobs to build                                                      
+ -34 FW_TEXT_START=0x40F00000                                              
+ +34 FW_TEXT_START=0x405C0000                                              
+  35 FW_DYNAMIC=y                                                          
+  36 FW_JUMP=y                                                             
+  37 FW_JUMP_ADDR=0x40000000                                               
+ -38 FW_JUMP_FDT_ADDR=0x40EF0000                                           
+ +38 FW_JUMP_FDT_ADDR=0x405BC000                                           
+  39 FW_PAYLOAD=y                                                          
+  40 FW_PAYLOAD_OFFSET=0x40000000                                          
+ -41 FW_PAYLOAD_FDT_ADDR=0x40EF0000                                        
+ +41 FW_PAYLOAD_FDT_ADDR=0x405BC000       
+```
+
+### 8 MB Memory Layout
+
+Finally, in order to demonstrate execution on a simulated 8 MB envionment, we must
+configure ``sim.py`` to exhibit only 8 MB. The ``MT48LC4M16`` chip emulation should
+be 8 MB, but since the data bus is 16 bit wide for a 32 bit wide microcontroller, two
+chips are used leading to a total of 16 MB, preventing the demonstration of the execution
+on a 8 MB system. In order to only expose 8 MB, we must shrink the data bus width
+so that only one MT48LC4M16 is seen: 
+```
+sim.py --sdram-module MT48LC4M16 --sdram-data-width 16 --cpu-count=1
+```
+with the memory layout of 
+``` 
+0x40000000 Linux Image (4.12 MB)    0x4041DF30 
+0x405BC000 rv32.dtb (2.2 KB)        0x405BC8FD 
+0x405C0000 OpenSBI fw_jump (257 KB) 0x406005E4 
+           (free space)             0x40800000
+``` 
+and as can be seen below, OpenSBI and then Linux boot on a 8 MB simulation:
+```
+        __   _ __      _  __
+       / /  (_) /____ | |/_/
+      / /__/ / __/ -_)>  <
+     /____/_/\__/\__/_/|_|
+   Build your hardware, easily!
+
+ (c) Copyright 2012-2026 Enjoy-Digital
+ (c) Copyright 2007-2015 M-Labs
+
+ BIOS built on Nov 29 2026 00:38:28
+ BIOS CRC passed (e7661322)
+
+ LiteX git sha1: 5609dba7e
+
+--================ SoC =================--
+CPU:            VexRiscv SMP-LINUX @ 100MHz
+BUS:            wishbone 32-bit data/32-bit addr
+CSR:            32-bit data big ordering
+ROM:            64.0KiB
+SRAM:           8.0KiB
+SDRAM:          8.0MiB 16-bit @ 100MT/s (CL-2 CWL-2)
+MAIN RAM:       8.0MiB
+
+--=========== Initialization ===========--
+Initializing SDRAM @0x40000000...
+Switching SDRAM to software control.
+Switching SDRAM to hardware control.
+--================ Boot ================--
+Booting from serial...
+Press Q or ESC to abort boot completely.
+sL5DdSMmkekro
+Timeout
+Executing booted program at 0x405c0000
+
+--============== Liftoff! ==============--
+
+OpenSBI v1.3
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name             : LiteX / VexRiscv-SMP
+Platform Features         : medeleg
+Platform HART Count       : 8
+Platform IPI Device       : aclint-mswi
+Platform Timer Device     : aclint-mtimer @ 100000000Hz
+Platform Console Device   : litex_uart
+Platform HSM Device       : ---
+Platform PMU Device       : ---
+Platform Reboot Device    : ---
+Platform Shutdown Device  : ---
+Platform Suspend Device   : ---
+Platform CPPC Device      : ---
+Firmware Base             : 0x405c0000
+Firmware Size             : 376 KB
+Firmware RW Offset        : 0x40000
+Firmware RW Size          : 120 KB
+Firmware Heap Offset      : 0x52000
+Firmware Heap Size        : 48 KB (total), 3 KB (reserved), 8 KB (used), 36 KB (free)
+Firmware Scratch Size     : 4096 B (total), 452 B (used), 3644 B (free)
+Runtime SBI Version       : 1.0
+
+Boot HART ID              : 0
+Boot HART Domain          : root
+Boot HART Priv Version    : unknown
+Boot HART Base ISA        : rv32ima
+Boot HART ISA Extensions  : zicntr
+Boot HART PMP Count       : 0
+Boot HART PMP Granularity : 0
+Boot HART PMP Address Bits: 0
+Boot HART MHPM Count      : 0
+Boot HART MIDELEG         : 0x00000222
+Boot HART MEDELEG         : 0x0000b109
+[    0.000000] Linux version 6.12.0 (jmfriedt@mn2s-benchaba11) (riscv32-buildroot-linux-gnu-gcc.br_real (Buildroot -g25a4a02-dirty) 14.4.0, GNU ld (GNU Binutils) 2.46.1) #4 Sat Nov 28 17:18:54 EST 2026
+[    0.000000] Machine model: sim
+[    0.000000] SBI specification v1.0 detected
+[    0.000000] SBI implementation ID=0x1 Version=0x10003
+[    0.000000] SBI TIME extension detected
+[    0.000000] SBI IPI extension detected
+[    0.000000] SBI RFENCE extension detected
+[    0.000000] earlycon: liteuart0 at I/O port 0x0 (options '')
+[    0.000000] Malformed early option 'console'
+[    0.000000] earlycon: liteuart0 at MMIO 0xf0001000 (options '')
+[    0.000000] printk: legacy bootconsole [liteuart0] enabled
+[    0.000000] INITRD: 0x41000000+0x0051c000 is not a memory region - disabling initrd
+...
+```
+
+The ``Qwen3.8-27B-Uncensored-Q4_K_M.gguf`` chatbot generated patches and instructions for
+reproducing are in the <a href="solution/">solution</a> subdirectory.
+
+## Executing on hardware
 
 However, on the Gatemate hardware,
 ```
@@ -117,19 +300,19 @@ Copying rv32.dtb to 0x405bc000 (3213 bytes)...
 Copying opensbi.bin to 0x405c0000 (263636 bytes)... 
 [########################################] 
 Executing booted program at 0x405c0000     
-                         
+            
 --============== Liftoff! ==============-- 
-                         
-OpenSBI v1.3             
+            
+OpenSBI v1.3
    ____                    _____ ____ _____
   / __ \                  / ____|  _ \_   _|        
  | |  | |_ __   ___ _ __ | (___ | |_) || | 
  | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | | 
  | |__| | |_) |  __/ | | |____) | |_) || |_
   \____/| .__/ \___|_| |_|_____/|____/_____|        
-        | |              
-        |_|              
-                         
+        | | 
+        |_| 
+            
 Platform Name             : LiteX / VexRiscv-SMP    
 Platform Features         : medeleg        
 Platform HART Count       : 8     
@@ -150,7 +333,7 @@ Firmware Heap Offset      : 0x52000
 Firmware Heap Size        : 48 KB (total), 3 KB (reserved), 8 KB (used), 36 KB (free)    
 Firmware Scratch Size     : 4096 B (total), 452 B (used), 3644 B (free)    
 Runtime SBI Version       : 1.0   
-                         
+            
 Domain0 Name              : root  
 Domain0 Boot HART         : 0     
 Domain0 HARTs             : 0*,1*,2*,3*,4*,5*,6*,7* 
@@ -164,7 +347,7 @@ Domain0 Next Arg1         : 0x40ef0000
 Domain0 Next Mode         : S-mode
 Domain0 SysReset          : yes   
 Domain0 SysSuspend        : yes   
-                                  
+        
 Boot HART ID              : 0     
 Boot HART Domain          : root  
 Boot HART Priv Version    : unknown        
@@ -181,4 +364,9 @@ but fails to load and execute the Linux kernel
 
 <img src="picture.jpg">
 
+using the serial port on top pins of PMODB (``/dev/ttyUSB2``) for the RISC-V console
+and an SD card reader on PMODA.
+
 Notice the ``reserved_memory`` address range in the devicetree.
+
+See https://github.com/litex-hub/linux-on-litex-vexriscv/issues/4 on shrinking memory requirements.
