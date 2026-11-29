@@ -52,8 +52,9 @@ and disable all features of ``Kernel hacking`` as well as SMP support (single CP
 Enable ``Dead code and data elimination (EXPERIMENTAL)`` in ``General setup``
 
 Remove ``Network File Systems`` and ``Miscellaneous filesystems``, as well as 
-Ethernet and wireless support. Remove IPv6 support, USB and HID. These changes are
-summarized in the ``linux_dot_config`` which can be copied in the Buildroot 2026.08.2
+Ethernet and wireless support. Remove IPv6 support, USB and HID. Compile with ``-Os`` for
+size instead of ``-O2`` for speed. These changes are summarized in the ``solution/kernel.config`` 
+which can be copied in the Buildroot 2026.08.2
 to overwrite ``output/build/linux-6.12/.config``.
 
 The memory layout is defined in JSON files found in the ``images/`` subdirectory of
