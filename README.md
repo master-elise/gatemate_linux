@@ -360,7 +360,8 @@ Boot HART MHPM Count      : 0
 Boot HART MIDELEG         : 0x00000222     
 Boot HART MEDELEG         : 0x0000b109     
 ```
-but fails to load and execute the Linux kernel
+but fails to load and execute the Linux kernel (since we now understand that this default OpenSBI
+tries to execute from an address range beyond 8 MB). To be continued...
 
 <img src="picture.jpg">
 
