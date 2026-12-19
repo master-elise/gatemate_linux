@@ -243,6 +243,7 @@ reproducing are in the <a href="solution/">solution</a> subdirectory.
 
 On the Gatemate hardware,
 ```
+        __   _ __      _  __
        / /  (_) /____ | |/_/
       / /__/ / __/ -_)>  <
      /____/_/\__/\__/_/|_|
