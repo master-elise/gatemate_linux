@@ -249,7 +249,7 @@ reproducing are in the <a href="solution/">solution</a> subdirectory.
 
 ## Executing on hardware
 
-However, on the Gatemate hardware,
+On the Gatemate hardware,
 ```
         __   _ __      _  __
        / /  (_) /____ | |/_/
@@ -260,6 +260,7 @@ However, on the Gatemate hardware,
  (c) Copyright 2012-2026 Enjoy-Digital
  (c) Copyright 2007-2015 M-Labs
 
+<<<<<<< HEAD
  BIOS CRC passed (5a284fa9)
 
  LiteX git sha1: afed66238
@@ -267,12 +268,22 @@ However, on the Gatemate hardware,
 --================ SoC =================--
 CPU:            VexRiscv SMP-LINUX @ 24MHz
 BUS:            wishbone 32-bit data/32-bit addr 
+=======
+ BIOS CRC passed (85f6cd9b)
+
+ LiteX git sha1: 0795032fc
+
+--================ SoC =================--
+CPU:            VexRiscv SMP-LINUX @ 15MHz
+BUS:            wishbone 32-bit data/32-bit addr
+>>>>>>> c1944cc36f01b0306d8c614b591b9d9dcd0a59f3
 CSR:            32-bit data big ordering
 ROM:            64.0KiB
 SRAM:           6.0KiB
 FLASH:          8.0MiB
 MAIN RAM:       8.0MiB
 
+<<<<<<< HEAD
 HyperRAM init... 
 HyperRAM Clk Ratio 4:1
 HyperRAM Variable Latency: 3 CK (X1)
@@ -294,11 +305,36 @@ Memspeed at 0x800000 (Sequential, 4.0KiB)...
    Read speed: 980.7KiB/s 
 Memspeed at 0x800000 (Random, 4.0KiB)...
    Read speed: 397.7KiB/s 
+=======
+HyperRAM init...
+HyperRAM Clk Ratio 2:1
+HyperRAM Variable Latency: 3 CK (X1)
+HyperRAM Drive Strength: 19 ohm
+HyperRAM Configuration Register 0: ffff
+
+--=========== Initialization ===========--
+Memtest at 0x40000000 (2.0MiB)...
+  Write: 0x40000000-0x40000000 0B   
+...
+  Read: 0x40000000-0x40200000 2.0MiB   
+Memtest OK
+Memspeed at 0x40000000 (Sequential, 2.0MiB)...
+  Write speed: 9.1MiB/s
+   Read speed: 5.6MiB/s
+
+Initializing mx25r6435f SPI Flash @0x00800000...
+SPI Flash clk configured to 7 MHz (div: 2)
+Memspeed at 0x800000 (Sequential, 4.0KiB)...
+   Read speed: 468.9KiB/s
+Memspeed at 0x800000 (Random, 4.0KiB)...
+   Read speed: 446.7KiB/s
+>>>>>>> c1944cc36f01b0306d8c614b591b9d9dcd0a59f3
 
 --================ Boot ================--
 Booting from serial...
 Press Q or ESC to abort boot completely.
 sL5DdSMmkekro
+<<<<<<< HEAD
              Timeout
 Booting from SDCard in SD-Mode...
 Booting from boot.json...
@@ -324,6 +360,33 @@ OpenSBI v1.3
      
 Platform Name             : LiteX / VexRiscv-SMP
 Platform Features         : medeleg 
+=======
+Timeout
+Booting from SDCard in SD-Mode...
+Booting from boot.json...
+Copying Image to 0x40000000 (2003484 bytes)...
+[                                        ][########################################
+Copying rv32.dtb to 0x40770000 (3213 bytes)...
+[                                        ][########################################
+Copying opensbi.bin to 0x40780000 (263644 bytes)...
+[                                        ][########################################
+Executing booted program at 0x40780000
+
+--============== Liftoff! ==============--
+
+OpenSBI v1.3
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name             : LiteX / VexRiscv-SMP
+Platform Features         : medeleg
+>>>>>>> c1944cc36f01b0306d8c614b591b9d9dcd0a59f3
 Platform HART Count       : 8
 Platform IPI Device       : aclint-mswi
 Platform Timer Device     : aclint-mtimer @ 100000000Hz
@@ -334,6 +397,7 @@ Platform Reboot Device    : ---
 Platform Shutdown Device  : ---
 Platform Suspend Device   : ---
 Platform CPPC Device      : ---
+<<<<<<< HEAD
 Firmware Base             : 0x405c0000
 Firmware Size             : 376 KB
 Firmware RW Offset        : 0x40000 
@@ -343,11 +407,23 @@ Firmware Heap Size        : 48 KB (total), 3 KB (reserved), 8 KB (used), 36 KB (
 Firmware Scratch Size     : 4096 B (total), 452 B (used), 3644 B (free)
 Runtime SBI Version       : 1.0
      
+=======
+Firmware Base             : 0x40780000
+Firmware Size             : 376 KB
+Firmware RW Offset        : 0x40000
+Firmware RW Size          : 120 KB
+Firmware Heap Offset      : 0x52000
+Firmware Heap Size        : 48 KB (total), 3 KB (reserved), 8 KB (used), 36 KB (free)
+Firmware Scratch Size     : 4096 B (total), 452 B (used), 3644 B (free)
+Runtime SBI Version       : 1.0
+
+>>>>>>> c1944cc36f01b0306d8c614b591b9d9dcd0a59f3
 Domain0 Name              : root
 Domain0 Boot HART         : 0
 Domain0 HARTs             : 0*,1*,2*,3*,4*,5*,6*,7*
 Domain0 Region00          : 0xf0018000-0xf001bfff M: (I,R,W) S/U: ()
 Domain0 Region01          : 0xf0010000-0xf0017fff M: (I,R,W) S/U: ()
+<<<<<<< HEAD
 Domain0 Region02          : 0x40740000-0x4075ffff M: (R,W) S/U: ()
 Domain0 Region03          : 0x40700000-0x4073ffff M: (R,X) S/U: ()
 Domain0 Region04          : 0x00000000-0xffffffff M: (R,W,X) S/U: (R,W,X)
@@ -361,6 +437,21 @@ Boot HART ID              : 0
 Boot HART Domain          : root
 Boot HART Priv Version    : unknown 
 Boot HART Base ISA        : rv32ima 
+=======
+Domain0 Region02          : 0x407c0000-0x407dffff M: (R,W) S/U: ()
+Domain0 Region03          : 0x40780000-0x407bffff M: (R,X) S/U: ()
+Domain0 Region04          : 0x00000000-0xffffffff M: (R,W,X) S/U: (R,W,X)
+Domain0 Next Address      : 0x40000000
+Domain0 Next Arg1         : 0x40770000
+Domain0 Next Mode         : S-mode
+Domain0 SysReset          : yes
+Domain0 SysSuspend        : yes
+
+Boot HART ID              : 0
+Boot HART Domain          : root
+Boot HART Priv Version    : unknown
+Boot HART Base ISA        : rv32ima
+>>>>>>> c1944cc36f01b0306d8c614b591b9d9dcd0a59f3
 Boot HART ISA Extensions  : zicntr
 Boot HART PMP Count       : 0
 Boot HART PMP Granularity : 0
@@ -368,12 +459,17 @@ Boot HART PMP Address Bits: 0
 Boot HART MHPM Count      : 0
 Boot HART MIDELEG         : 0x00000222
 Boot HART MEDELEG         : 0x0000b109
+<<<<<<< HEAD
 [    0.000000] Linux version 6.12.0 (jmfriedt@mn2s-benchaba11) (riscv32-buildroot-linux-gnu-gcc.br_6
+=======
+[    0.000000] Linux version 6.12.0 (jmfriedt@vivado) (riscv32-buildroot-linux-uclibc-gcc.br_real (Buildroot -g25a4a02-dirty) 14.4.0, GNU ld (GNU Binutils) 2.46.1) #1 Sat Dec 19 13:49:06 UTC 2026
+>>>>>>> c1944cc36f01b0306d8c614b591b9d9dcd0a59f3
 [    0.000000] Machine model: colognechip_gatemate_evb
 [    0.000000] SBI specification v1.0 detected
 [    0.000000] SBI implementation ID=0x1 Version=0x10003
 [    0.000000] SBI TIME extension detected
 [    0.000000] SBI IPI extension detected
+<<<<<<< HEAD
 ...
 [    0.083812] pid_max: default: 32768 minimum: 301
 [    0.153065] Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
@@ -381,6 +477,90 @@ Boot HART MEDELEG         : 0x0000b109
 ```
 after updating the ``boot.json`` in the first SD card partition, but then reboots, hinting
 at a memory access issue.
+=======
+[    0.000000] SBI RFENCE extension detected
+[    0.000000] earlycon: liteuart0 at I/O port 0x0 (options '')
+[    0.000000] Malformed early option 'console'
+[    0.000000] earlycon: liteuart0 at MMIO 0xf0001000 (options '')
+[    0.000000] printk: legacy bootconsole [liteuart0] enabled
+[    0.000000] OF: reserved mem: OVERLAP DETECTED!
+[    0.000000] mmode_resv1@40780000 (0x40780000--0x407c0000) overlaps with opensbi@40780000 (0x40780000--0x40800000)
+[    0.000000] OF: reserved mem: OVERLAP DETECTED!
+[    0.000000] opensbi@40780000 (0x40780000--0x40800000) overlaps with mmode_resv0@407c0000 (0x407c0000--0x407e0000)
+[    0.000000] OF: reserved mem: 0x40780000..0x407bffff (256 KiB) nomap non-reusable mmode_resv1@40780000
+[    0.000000] OF: reserved mem: 0x40780000..0x407fffff (512 KiB) map non-reusable opensbi@40780000
+[    0.000000] OF: reserved mem: 0x407c0000..0x407dffff (128 KiB) nomap non-reusable mmode_resv0@407c0000
+[    0.000000] Zone ranges:
+[    0.000000]   Normal   [mem 0x0000000040000000-0x00000000407fffff]
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000004077ffff]
+[    0.000000]   node   0: [mem 0x0000000040780000-0x00000000407dffff]
+[    0.000000]   node   0: [mem 0x00000000407e0000-0x00000000407fffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x00000000407fffff]
+[    0.000000] riscv: base ISA extensions aim
+[    0.000000] riscv: ELF capabilities aim
+[    0.000000] Kernel command line: console=liteuart earlycon=liteuart,0xf0001000 rootwait root=/dev/mmcblk0p2
+[    0.000000] Dentry cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.000000] Built 1 zonelists, mobility grouping off.  Total pages: 2048
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] riscv-intc: 32 local interrupts mapped
+[    0.000000] clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0x7350b8823, max_idle_ns: 881590405314 ns
+[    0.000570] sched_clock: 64 bits at 16MHz, resolution 64ns, wraps every 4398046511072ns
+[    0.036999] Calibrating delay loop (skipped), value calculated using timer frequency.. 31.25 BogoMIPS (lpj=156250)
+[    0.067327] pid_max: default: 4096 minimum: 301
+[    0.099162] Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.125496] Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.676416] ASID allocator using 9 bits (512 entries)
+[    0.791624] Memory: 5312K/8192K available (1522K kernel code, 132K rwdata, 176K rodata, 121K init, 65K bss, 2672K reserved, 0K cma-reserved)
+[    0.967014] devtmpfs: initialized
+[    1.967670] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+[    1.998793] futex hash table entries: 16 (order: -5, 192 bytes, linear)
+[    4.011705] cpu0: Ratio of byte access time to unaligned word access is 0.01, unaligned accesses are slow
+[    4.431384] platform soc: Fixed dependency cycle(s) with /soc/interrupt-controller@f0c00000
+[    4.770167] platform soc: Fixed dependency cycle(s) with /soc/interrupt-controller@f0c00000
+[    6.005987] clocksource: Switched to clocksource riscv_clocksource
+[    7.723079] workingset: timestamp_bits=30 max_order=11 bucket_order=0
+[   16.301279] riscv-plic: interrupt-controller@f0c00000: mapped 32 interrupts with 1 handlers for 2 contexts.
+[   16.830167] LiteX SoC Controller driver initialized
+[   17.452512] f0001000.serial: ttyLXU0 at MMIO 0x0 (irq = 1, base_baud = 0) is a liteuart
+[   17.521399] printk: legacy console [liteuart0] enabled
+[   17.521399] printk: legacy console [liteuart0] enabled
+[   17.560308] printk: legacy bootconsole [liteuart0] disabled
+[   17.560308] printk: legacy bootconsole [liteuart0] disabled
+[   19.803488] litex-mmc f0003000.mmc: LiteX MMC controller initialized.
+[   20.091384] clk: Disabling unused clocks
+[   20.272763] Waiting for root device /dev/mmcblk0p2...
+[   20.401780] mmc0: new SDHC card at address b368
+[   20.804575] mmcblk0: mmc0:b368 USD   7.46 GiB
+[   21.642756]  mmcblk0: p1 p2 p3
+[   22.695109] VFS: Mounted root (ext2 filesystem) readonly on device 179:2.
+[   22.892017] devtmpfs: mounted
+[   22.975048] Freeing unused kernel image (initmem) memory: 120K
+[   23.002596] Kernel memory protection not selected by kernel config.
+[   23.031778] Run /sbin/init as init process
+[   46.722907] Adding 16380k swap on /dev/mmcblk0p3.  Priority:-2 extents:1 across:16380k SS
+Seeding 256 bits without crediting
+Saving 256 bits of non-creditable seed for next boot
+Starting crond: OK
+Jan  1 00:01:04 crond[41]: crond (busybox 1.38.0) started, log level 8
+
+
+Linux on GateMate (VexRiscv, 8 MB)
+gatemate login: root
+Jan  1 00:01:11 login[42]: root login on 'console'
+# uname -a
+Linux gatemate 6.12.0 #1 Sat Dec 19 13:49:06 UTC 2026 riscv32 GNU/Linux
+# ls /
+bin           lib           media         root          tmp
+crond.reboot  lib32         mnt           run           usr
+dev           linuxrc       opt           sbin          var
+etc           lost+found    proc          sys
+```
+>>>>>>> c1944cc36f01b0306d8c614b591b9d9dcd0a59f3
 
 <img src="picture.jpg">
 
