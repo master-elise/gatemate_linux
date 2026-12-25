@@ -1,5 +1,5 @@
 diff --git a/make.py b/make.py
-index 9f224d0..d37f1e2 100755
+index 9f224d0..ccd7dda 100755
 --- a/make.py
 +++ b/make.py
 @@ -60,7 +60,9 @@ def get_supported_boards():
@@ -43,7 +43,7 @@ index 9f224d0..d37f1e2 100755
      parser.add_argument("--nfs-root",       default="/srv/nfs/litex-vexriscv",
          help="NFS exported root directory when using --rootfs=nfs.")
      parser.add_argument("--nfs-options",    default="vers=3,tcp,nolock",
-@@ -339,10 +347,25 @@ def main():
+@@ -339,10 +347,30 @@ def main():
          if "ps_ddr" in board.soc_capabilities:
              soc_kwargs.update(with_ps_ddr=True)
  
@@ -60,6 +60,11 @@ index 9f224d0..d37f1e2 100755
 +        if board_name == "colognechip_gatemate_evb" and "opensbi" in soc.bus.regions:
 +            main_ram_base = soc.bus.regions["main_ram"].origin
 +            main_ram_size = soc.bus.regions["main_ram"].size
++            # Reduce OpenSBI reservation from 512 KB to 256 KB (actual size is ~264 KB).
++            # This frees 256 KB for the kernel on 8 MB systems.
++            if soc.bus.regions["opensbi"].size > 0x40000:
++                print(f"Gatemate 8MB: reducing OpenSBI reservation from 0x{soc.bus.regions['opensbi'].size:X} to 0x40000")
++                soc.bus.regions["opensbi"].size = 0x40000
 +            opensbi_size  = soc.bus.regions["opensbi"].size
 +            # Place OpenSBI at the end of main RAM
 +            new_origin = main_ram_base + main_ram_size - opensbi_size
@@ -69,7 +74,7 @@ index 9f224d0..d37f1e2 100755
          # SoC constants ----------------------------------------------------------------------------
          for k, v in board.soc_constants.items():
              soc.add_constant(k, v)
-@@ -407,7 +430,8 @@ def main():
+@@ -407,7 +435,8 @@ def main():
              output_dir   = os.path.join("build", board_name),
              bios_console = "lite",
              csr_json     = os.path.join(build_dir, "csr.json"),
@@ -79,7 +84,7 @@ index 9f224d0..d37f1e2 100755
          )
          builder.build(**build_kwargs)
  
-@@ -419,6 +443,8 @@ def main():
+@@ -419,6 +448,8 @@ def main():
              with_aes      = VexRiscvSMP.aes_instruction,
              with_fpu      = VexRiscvSMP.with_fpu,
              with_nfs_root = args.rootfs == "nfs",
@@ -88,7 +93,7 @@ index 9f224d0..d37f1e2 100755
          )
          print(f"Buildroot defconfig: {buildroot_defconfig_file}")
          print(f"Buildroot base defconfig: {buildroot_base_defconfig}")
-@@ -441,7 +467,10 @@ def main():
+@@ -441,7 +472,10 @@ def main():
          soc.combine_dtb(board_name, fdtoverlays)
  
          # boot.json --------------------------------------------------------------------------------
