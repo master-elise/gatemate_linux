@@ -1,3 +1,5 @@
+# Custom SIMD adder for the Gatemate RISC-V softcore
+
 ## Synthesize the gateware
 
 ```
