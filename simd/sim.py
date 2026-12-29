@@ -77,7 +77,8 @@ class SoCLinux(SoCCore):
         sdram_module     = "MT48LC16M16",
         sdram_data_width = 32,
         sdram_verbosity  = 0,
-        with_simd        = False
+        with_simd        = False,
+        skip_bios_boot_menu = False
     ):
         # Platform ---------------------------------------------------------------------------------
         platform     = Platform()
@@ -131,6 +132,10 @@ class SoCLinux(SoCCore):
         self.add_constant("SDRAM_TEST_DISABLE") # Skip SDRAM test to avoid corrupting pre-initialized contents.
 
         # SIMD Adder Coprocessor (optional) ---------------------------------------------------------
+        if skip_bios_boot_menu:
+            self.add_constant("SERIAL_BOOT_DISABLE")
+
+        # SIMD Adder Coprocessor (optional) ---------------------------------------------------------
         if with_simd:
             simd_adder = SIMDAdder(n_elements=32)
             self.submodules.simd_adder = simd_adder
@@ -141,20 +146,38 @@ class SoCLinux(SoCCore):
             )
             self.add_constant("SIMD_ADDER_BASE", 0x80000000)
 
-    def generate_dts(self, board_name):
+    def generate_dts(self, board_name, bootargs_extra=""):
         json_src = os.path.join("build", board_name, "csr.json")
         dts = os.path.join("build", board_name, "{}.dts".format(board_name))
-        initrd = os.path.join("images", "rootfs.cpio.gz")
+        initrd = os.path.join("images", "rootfs.cpio")
+        if not os.path.exists(initrd):
+            initrd = os.path.join("images", "rootfs.cpio.gz")
         if not os.path.exists(initrd):
             initrd = "enabled"
         with open(json_src) as json_file, open(dts, "w") as dts_file:
             dts_content = generate_dts(json.load(json_file), initrd=initrd)
+            if bootargs_extra:
+                dts_content = dts_content.replace(
+                    'chosen {\n            bootargs = "',
+                    'chosen {\n            bootargs = "' + bootargs_extra + ' ')
             dts_file.write(dts_content)
 
     def compile_dts(self, board_name):
         dts = os.path.join("build", board_name, "{}.dts".format(board_name))
         dtb = os.path.join("images", "rv32.dtb")
-        os.system("dtc -O dtb -o {} {}".format(dtb, dts))
+        # Use the Buildroot RISC-V cross dtc: the host dtc may reject the device-tree blob
+        # generated for this RISC-V/LiteX SoC even when the source .dts is valid.
+        buildroot_dtc = os.path.abspath(os.path.join(
+            "buildroot-2026.11", "output", "host", "bin", "riscv32-buildroot-linux-musl-dtc"))
+        dtc_cmd = buildroot_dtc if os.path.exists(buildroot_dtc) else "dtc"
+        print("INFO:SoC:Compiling DTS {} -> {} with {}".format(dts, dtb, dtc_cmd))
+        if os.system("{} -O dtb -o {} {}".format(dtc_cmd, dtb, dts)):
+            # Keep the legacy host dtc as fallback for non-RISC-V/toolchain setups.
+            if dtc_cmd == "dtc":
+                raise OSError("dtc compilation failed")
+            print("WARNING:SoC:Buildroot dtc failed, retrying with host dtc")
+            if os.system("dtc -O dtb -o {} {}".format(dtb, dts)):
+                raise OSError("dtc compilation failed")
 
 # Build --------------------------------------------------------------------------------------------
 
@@ -165,6 +188,9 @@ def main():
     parser.add_argument("--sdram-data-width", default=32,            help="Set SDRAM chip data width.")
     parser.add_argument("--sdram-verbosity",  default=0,             help="Set SDRAM checker verbosity.")
     parser.add_argument("--with-simd",        action="store_true",   help="Add SIMD Adder coprocessor (0x80000000).")
+    parser.add_argument("--boot-verbose",     action="store_true",   help="Enable verbose Linux boot diagnostics (loglevel=7 ignore_loglevel).")
+    parser.add_argument("--early-shell",      action="store_true",   help="Boot into /bin/sh for diagnostics instead of normal init.")
+    parser.add_argument("--skip-bios-boot-menu", action="store_true", help="Skip the BIOS serial boot menu / prompt before normal boot.")
     VexRiscvSMP.args_fill(parser)
     verilator_build_args(parser)
     args = parser.parse_args()
@@ -182,7 +208,8 @@ def main():
             sdram_module     = args.sdram_module,
             sdram_data_width = int(args.sdram_data_width),
             sdram_verbosity  = int(args.sdram_verbosity),
-            with_simd        = args.with_simd
+            with_simd        = args.with_simd,
+            skip_bios_boot_menu=args.skip_bios_boot_menu
         )
         board_name = "sim"
         build_dir  = os.path.join("build", board_name)
@@ -191,7 +218,12 @@ def main():
             csr_json         = os.path.join(build_dir, "csr.json"))
         builder.build(sim_config=sim_config, run=run, **verilator_build_kwargs)
         if prepare:
-            soc.generate_dts(board_name)
+            bootargs_extra = []
+            if args.boot_verbose:
+                bootargs_extra += ["loglevel=7", "ignore_loglevel"]
+            if args.early_shell:
+                bootargs_extra += ["init=/bin/sh", "no5b"]
+            soc.generate_dts(board_name, bootargs_extra=" ".join(bootargs_extra))
             soc.compile_dts(board_name)
 
 if __name__ == "__main__":
