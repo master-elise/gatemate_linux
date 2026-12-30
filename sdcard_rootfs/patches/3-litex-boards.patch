@@ -1,0 +1,30 @@
+diff --git a/litex_boards/targets/colognechip_gatemate_evb.py b/litex_boards/targets/colognechip_gatemate_evb.py
+index e16a461c..77c4088c 100755
+--- a/litex_boards/targets/colognechip_gatemate_evb.py
++++ b/litex_boards/targets/colognechip_gatemate_evb.py
+@@ -34,6 +34,7 @@ class _CRG(LiteXModule):
+         self.rst    = Signal()
+         rst_n       = Signal()
+         self.cd_sys = ClockDomain()
++        self.cd_sys2x = ClockDomain()
+ 
+         # # #
+ 
+@@ -48,6 +49,7 @@ class _CRG(LiteXModule):
+         self.comb += pll.reset.eq(~rst_n | self.rst)
+         pll.register_clkin(clk10, 10e6)
+         pll.create_clkout(self.cd_sys, sys_clk_freq)
++        pll.create_clkout(self.cd_sys2x, 2*sys_clk_freq, phase=180)
+         platform.add_period_constraint(self.cd_sys.clk, 1e9/sys_clk_freq)
+ 
+ # BaseSoC ------------------------------------------------------------------------------------------
+@@ -99,7 +101,8 @@ class BaseSoC(SoCCore):
+                 latency      = 7,
+                 latency_mode = "variable",
+                 sys_clk_freq = sys_clk_freq,
+-                clk_ratio    = "4:1",
++                clk_ratio    = "2:1",
++                burst_boundary = 32, # Keep CS# low < 4us (tCSM): longer bursts starve the refresh.
+             )
+             if with_l2_cache:
+                 self.comb += self.hyperram_cache.slave.connect(self.hyperram.bus)

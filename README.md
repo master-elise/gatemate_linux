@@ -249,6 +249,8 @@ reproducing are in the <a href="solution/">solution</a> subdirectory.
 
 ## Executing on hardware
 
+Patches, prebuilt SD card image and bitstream for this result: see <a href="sdcard_rootfs/">sdcard_rootfs</a>.
+
 On the Gatemate hardware,
 ```
         __   _ __      _  __

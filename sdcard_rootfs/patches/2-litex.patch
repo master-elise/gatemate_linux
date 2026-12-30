@@ -1,0 +1,13 @@
+diff --git a/litex/build/colognechip/peppercorn.py b/litex/build/colognechip/peppercorn.py
+index 50dfd6d50..4579e57a8 100644
+--- a/litex/build/colognechip/peppercorn.py
++++ b/litex/build/colognechip/peppercorn.py
+@@ -73,7 +73,7 @@ class PeppercornToolchain(YosysNextPNRToolchain):
+ 
+     def finalize(self):
+         pnr_opts = "--device {device}" + \
+-            " --vopt ccf={top}.ccf --router router2"
++            " --vopt ccf={top}.ccf --vopt fpga_mode=2 --router router2"
+ 
+         # A2/A4 variants have extra parameters to
+         # force only one Die

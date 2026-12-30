@@ -1,0 +1,218 @@
+        __   _ __      _  __
+       / /  (_) /____ | |/_/
+      / /__/ / __/ -_)>  <
+     /____/_/\__/\__/_/|_|
+   Build your hardware, easily!
+ (c) Copyright 2012-2026 Enjoy-Digital
+ (c) Copyright 2007-2015 M-Labs
+ BIOS CRC passed (96ffa09f)
+ LiteX git sha1: 0795032fc
+--================ SoC =================--
+CPU:		VexRiscv SMP-LINUX @ 15MHz
+BUS:		wishbone 32-bit data/32-bit addr
+CSR:		32-bit data big ordering
+ROM:		64.0KiB
+SRAM:		6.0KiB
+FLASH:		8.0MiB
+MAIN RAM:	8.0MiB
+HyperRAM init...
+HyperRAM Clk Ratio 2:1
+HyperRAM Variable Latency: 3 CK (X1)
+HyperRAM Drive Strength: 19 ohm
+HyperRAM Configuration Register 0: ffe7
+--=========== Initialization ===========--
+Memtest at 0x40000000 (2.0MiB)...
+Memtest OK
+Memspeed at 0x40000000 (Sequential, 2.0MiB)...
+  Write speed: 9.1MiB/s
+   Read speed: 5.6MiB/s
+Initializing mx25r6435f SPI Flash @0x00800000...
+SPI Flash clk configured to 7 MHz (div: 2)
+Memspeed at 0x800000 (Sequential, 4.0KiB)...
+   Read speed: 473.3KiB/s
+Memspeed at 0x800000 (Random, 4.0KiB)...
+   Read speed: 449.4KiB/s
+--================ Boot ================--
+Booting from serial...
+Press Q or ESC to abort boot completely.
+sL5DdSMmkekro
+Timeout
+Booting from SDCard in SD-Mode...
+Booting from boot.json...
+Copying Image to 0x40000000 (2003484 bytes)...
+Copying rv32.dtb to 0x40770000 (3213 bytes)...
+Copying opensbi.bin to 0x40780000 (263644 bytes)...
+Executing booted program at 0x40780000
+--============== Liftoff! ==============--
+OpenSBI v1.3
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+Platform Name             : LiteX / VexRiscv-SMP
+Platform Features         : medeleg
+Platform HART Count       : 8
+Platform IPI Device       : aclint-mswi
+Platform Timer Device     : aclint-mtimer @ 100000000Hz
+Platform Console Device   : litex_uart
+Platform HSM Device       : ---
+Platform PMU Device       : ---
+Platform Reboot Device    : ---
+Platform Shutdown Device  : ---
+Platform Suspend Device   : ---
+Platform CPPC Device      : ---
+Firmware Base             : 0x40780000
+Firmware Size             : 376 KB
+Firmware RW Offset        : 0x40000
+Firmware RW Size          : 120 KB
+Firmware Heap Offset      : 0x52000
+Firmware Heap Size        : 48 KB (total), 3 KB (reserved), 8 KB (used), 36 KB (free)
+Firmware Scratch Size     : 4096 B (total), 452 B (used), 3644 B (free)
+Runtime SBI Version       : 1.0
+Domain0 Name              : root
+Domain0 Boot HART         : 0
+Domain0 HARTs             : 0*,1*,2*,3*,4*,5*,6*,7*
+Domain0 Region00          : 0xf0018000-0xf001bfff M: (I,R,W) S/U: ()
+Domain0 Region01          : 0xf0010000-0xf0017fff M: (I,R,W) S/U: ()
+Domain0 Region02          : 0x407c0000-0x407dffff M: (R,W) S/U: ()
+Domain0 Region03          : 0x40780000-0x407bffff M: (R,X) S/U: ()
+Domain0 Region04          : 0x00000000-0xffffffff M: (R,W,X) S/U: (R,W,X)
+Domain0 Next Address      : 0x40000000
+Domain0 Next Arg1         : 0x40770000
+Domain0 Next Mode         : S-mode
+Domain0 SysReset          : yes
+Domain0 SysSuspend        : yes
+Boot HART ID              : 0
+Boot HART Domain          : root
+Boot HART Priv Version    : unknown
+Boot HART Base ISA        : rv32ima
+Boot HART ISA Extensions  : zicntr
+Boot HART PMP Count       : 0
+Boot HART PMP Granularity : 0
+Boot HART PMP Address Bits: 0
+Boot HART MHPM Count      : 0
+Boot HART MIDELEG         : 0x00000222
+Boot HART MEDELEG         : 0x0000b109
+[    0.000000] Linux version 6.12.0 (riscv32-buildroot-linux-uclibc-gcc.br_real (Buildroot 2026.11) 14.4.0, GNU ld (GNU Binutils) 2.46.1) #1 Thu Dec 17 14:24:22 CET 2026
+[    0.000000] Machine model: colognechip_gatemate_evb
+[    0.000000] SBI specification v1.0 detected
+[    0.000000] SBI implementation ID=0x1 Version=0x10003
+[    0.000000] SBI TIME extension detected
+[    0.000000] SBI IPI extension detected
+[    0.000000] SBI RFENCE extension detected
+[    0.000000] earlycon: liteuart0 at I/O port 0x0 (options '')
+[    0.000000] Malformed early option 'console'
+[    0.000000] earlycon: liteuart0 at MMIO 0xf0001000 (options '')
+[    0.000000] printk: legacy bootconsole [liteuart0] enabled
+[    0.000000] OF: reserved mem: OVERLAP DETECTED!
+[    0.000000] mmode_resv1@40780000 (0x40780000--0x407c0000) overlaps with opensbi@40780000 (0x40780000--0x40800000)
+[    0.000000] OF: reserved mem: OVERLAP DETECTED!
+[    0.000000] opensbi@40780000 (0x40780000--0x40800000) overlaps with mmode_resv0@407c0000 (0x407c0000--0x407e0000)
+[    0.000000] OF: reserved mem: 0x40780000..0x407bffff (256 KiB) nomap non-reusable mmode_resv1@40780000
+[    0.000000] OF: reserved mem: 0x40780000..0x407fffff (512 KiB) map non-reusable opensbi@40780000
+[    0.000000] OF: reserved mem: 0x407c0000..0x407dffff (128 KiB) nomap non-reusable mmode_resv0@407c0000
+[    0.000000] Zone ranges:
+[    0.000000]   Normal   [mem 0x0000000040000000-0x00000000407fffff]
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000004077ffff]
+[    0.000000]   node   0: [mem 0x0000000040780000-0x00000000407dffff]
+[    0.000000]   node   0: [mem 0x00000000407e0000-0x00000000407fffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x00000000407fffff]
+[    0.000000] riscv: base ISA extensions aim
+[    0.000000] riscv: ELF capabilities aim
+[    0.000000] Kernel command line: console=liteuart earlycon=liteuart,0xf0001000 rootwait root=/dev/mmcblk0p2
+[    0.000000] Dentry cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.000000] Built 1 zonelists, mobility grouping off.  Total pages: 2048
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] riscv-intc: 32 local interrupts mapped
+[    0.000000] clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0x7350b8823, max_idle_ns: 881590405314 ns
+[    0.000570] sched_clock: 64 bits at 16MHz, resolution 64ns, wraps every 4398046511072ns
+[    0.037011] Calibrating delay loop (skipped), value calculated using timer frequency.. 31.25 BogoMIPS (lpj=156250)
+[    0.067314] pid_max: default: 4096 minimum: 301
+[    0.099148] Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.125469] Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.676327] ASID allocator using 9 bits (512 entries)
+[    0.791324] Memory: 5312K/8192K available (1522K kernel code, 132K rwdata, 176K rodata, 121K init, 65K bss, 2672K reserved, 0K cma-reserved)
+[    0.966748] devtmpfs: initialized
+[    1.967562] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+[    1.998662] futex hash table entries: 16 (order: -5, 192 bytes, linear)
+[    4.011570] cpu0: Ratio of byte access time to unaligned word access is 0.01, unaligned accesses are slow
+[    4.431273] platform soc: Fixed dependency cycle(s) with /soc/interrupt-controller@f0c00000
+[    4.769916] platform soc: Fixed dependency cycle(s) with /soc/interrupt-controller@f0c00000
+[    6.005831] clocksource: Switched to clocksource riscv_clocksource
+[    7.732962] workingset: timestamp_bits=30 max_order=11 bucket_order=0
+[   16.311662] riscv-plic: interrupt-controller@f0c00000: mapped 32 interrupts with 1 handlers for 2 contexts.
+[   16.840211] LiteX SoC Controller driver initialized
+[   17.462421] f0001000.serial: ttyLXU0 at MMIO 0x0 (irq = 1, base_baud = 0) is a liteuart
+[   17.524451] printk: legacy console [liteuart0] enabled
+[   17.524451] printk: legacy console [liteuart0] enabled
+[   17.564456] printk: legacy bootconsole [liteuart0] disabled
+[   17.564456] printk: legacy bootconsole [liteuart0] disabled
+[   19.803140] litex-mmc f0003000.mmc: LiteX MMC controller initialized.
+[   20.120050] clk: Disabling unused clocks
+[   20.331454] Waiting for root device /dev/mmcblk0p2...
+[   20.384194] mmc0: new SDHC card at address b368
+[   20.821098] mmcblk0: mmc0:b368 USD   7.46 GiB
+[   21.641229]  mmcblk0: p1 p2 p3
+[   22.724499] VFS: Mounted root (ext2 filesystem) readonly on device 179:2.
+[   22.923153] devtmpfs: mounted
+[   23.009888] Freeing unused kernel image (initmem) memory: 120K
+[   23.033300] Kernel memory protection not selected by kernel config.
+[   23.061731] Run /sbin/init as init process
+[   47.092231] Adding 16380k swap on /dev/mmcblk0p3.  Priority:-2 extents:1 across:16380k SS
+Saving 256 bits of non-creditable seed for next boot
+Starting crond: OK
+Jan  1 00:01:05 crond[41]: crond (busybox 1.38.0) started, log level 8
+Linux on GateMate (VexRiscv, 8 MB)
+gatemate login: 
+===== shell session (filesystem test, reboot, re-check) =====
+Linux on GateMate (VexRiscv, 8 MB)
+gatemate login: root
+Jan  1 00:01:18 login[42]: root login on 'console'
+# mkdir /root/fstest && cd /root/fstest && dd if=/dev/urandom of=data.bin bs=1k 
+count=512 && echo "hello from the real board" > hello.txt
+[   96.110881] random: crng init done
+512+0 records in
+512+0 records out
+# md5sum data.bin | tee data.md5; sync
+eab7c4794ec93eca7f79c79145eafe63  data.bin
+# echo 3 > /proc/sys/vm/drop_caches; md5sum -c data.md5
+[  148.240051] sh (42): drop_caches: 3
+data.bin: OK
+# mv hello.txt moved.txt; cp data.bin copy.bin; rm copy.bin; ls -l; sync
+total 517
+-rw-r--r--    1 root     root        524288 Jan  1 00:02 data.bin
+-rw-r--r--    1 root     root            43 Jan  1 00:02 data.md5
+-rw-r--r--    1 root     root            26 Jan  1 00:02 moved.txt
+# dmesg | grep -ciE "error|oom|fail|i/o"
+1
+# cd /; mount | head -1; df -h / | tail -1; reboot
+/dev/root on / type ext2 (rw,relatime,errors=continue)
+/dev/root                22.5M      1.9M     19.4M   9% /
+# 
+Linux on GateMate (VexRiscv, 8 MB)
+gatemate login: root
+Jan  1 00:01:17 login[42]: root login on 'console'
+# cd /root/fstest && ls -l && md5sum -c data.md5 && cat moved.txt
+total 517
+-rw-r--r--    1 root     root        524288 Jan  1 00:02 data.bin
+-rw-r--r--    1 root     root            43 Jan  1 00:02 data.md5
+-rw-r--r--    1 root     root            26 Jan  1 00:02 moved.txt
+data.bin: OK
+hello from the real board
+# dmesg | grep -iE "error|oom|fail|i/o|EXT2"
+[    0.000000] earlycon: liteuart0 at I/O port 0x0 (options '')
+[   22.503391] VFS: Mounted root (ext2 filesystem) readonly on device 179:2.
+# cat /proc/uptime; free | head -2
+109.40 8.89
+              total        used        free      shared  buff/cache   available
+Mem:           5640        1304        2460           8        1876        3424
+# 
