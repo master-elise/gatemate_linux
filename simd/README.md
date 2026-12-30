@@ -2,6 +2,10 @@
 
 Tested with Buildroot 2026.11 (latest stable release as of December 2026).
 
+Memory map:
+
+<img src="registers.png">
+
 ## Synthesize the gateware
 
 ```
