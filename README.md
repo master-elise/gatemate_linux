@@ -260,15 +260,6 @@ On the Gatemate hardware,
  (c) Copyright 2012-2026 Enjoy-Digital
  (c) Copyright 2007-2015 M-Labs
 
-<<<<<<< HEAD
- BIOS CRC passed (5a284fa9)
-
- LiteX git sha1: afed66238
-
---================ SoC =================--
-CPU:            VexRiscv SMP-LINUX @ 24MHz
-BUS:            wishbone 32-bit data/32-bit addr 
-=======
  BIOS CRC passed (85f6cd9b)
 
  LiteX git sha1: 0795032fc
@@ -276,36 +267,12 @@ BUS:            wishbone 32-bit data/32-bit addr
 --================ SoC =================--
 CPU:            VexRiscv SMP-LINUX @ 15MHz
 BUS:            wishbone 32-bit data/32-bit addr
->>>>>>> c1944cc36f01b0306d8c614b591b9d9dcd0a59f3
 CSR:            32-bit data big ordering
 ROM:            64.0KiB
 SRAM:           6.0KiB
 FLASH:          8.0MiB
 MAIN RAM:       8.0MiB
 
-<<<<<<< HEAD
-HyperRAM init... 
-HyperRAM Clk Ratio 4:1
-HyperRAM Variable Latency: 3 CK (X1)
-HyperRAM Drive Strength: 19 ohm
-HyperRAM Configuration Register 0: ffe7 
-
---=========== Initialization ===========--
-Memtest at 0x40000000 (2.0MiB)...
-  Write: 0x40000000-0x40200000 2.0MiB
-   Read: 0x40000000-0x40200000 2.0MiB
-Memtest OK
-Memspeed at 0x40000000 (Sequential, 2.0MiB)...
-  Write speed: 11.3MiB/s
-   Read speed: 7.0MiB/s
-
-Initializing mx25r6435f SPI Flash @0x00800000... 
-SPI Flash clk configured to 12 MHz (div: 2)
-Memspeed at 0x800000 (Sequential, 4.0KiB)...
-   Read speed: 980.7KiB/s 
-Memspeed at 0x800000 (Random, 4.0KiB)...
-   Read speed: 397.7KiB/s 
-=======
 HyperRAM init...
 HyperRAM Clk Ratio 2:1
 HyperRAM Variable Latency: 3 CK (X1)
@@ -328,39 +295,11 @@ Memspeed at 0x800000 (Sequential, 4.0KiB)...
    Read speed: 468.9KiB/s
 Memspeed at 0x800000 (Random, 4.0KiB)...
    Read speed: 446.7KiB/s
->>>>>>> c1944cc36f01b0306d8c614b591b9d9dcd0a59f3
 
 --================ Boot ================--
 Booting from serial...
 Press Q or ESC to abort boot completely.
 sL5DdSMmkekro
-<<<<<<< HEAD
-             Timeout
-Booting from SDCard in SD-Mode...
-Booting from boot.json...
-Copying Image to 0x40000000 (7283096 bytes)...
-[########################################]
-Copying rv32.dtb to 0x405bc000 (3213 bytes)...
-[########################################]
-Copying opensbi.bin to 0x405c0000 (263636 bytes)...
-[########################################]
-Executing booted program at 0x405c0000
-     
---============== Liftoff! ==============--
-     
-OpenSBI v1.3
-   ____                    _____ ____ _____
-  / __ \                  / ____|  _ \_   _| 
- | |  | |_ __   ___ _ __ | (___ | |_) || |
- | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
- | |__| | |_) |  __/ | | |____) | |_) || |_
-  \____/| .__/ \___|_| |_|_____/|____/_____| 
-        | |
-        |_|
-     
-Platform Name             : LiteX / VexRiscv-SMP
-Platform Features         : medeleg 
-=======
 Timeout
 Booting from SDCard in SD-Mode...
 Booting from boot.json...
@@ -397,17 +336,6 @@ Platform Reboot Device    : ---
 Platform Shutdown Device  : ---
 Platform Suspend Device   : ---
 Platform CPPC Device      : ---
-<<<<<<< HEAD
-Firmware Base             : 0x405c0000
-Firmware Size             : 376 KB
-Firmware RW Offset        : 0x40000 
-Firmware RW Size          : 120 KB
-Firmware Heap Offset      : 0x52000 
-Firmware Heap Size        : 48 KB (total), 3 KB (reserved), 8 KB (used), 36 KB (free)
-Firmware Scratch Size     : 4096 B (total), 452 B (used), 3644 B (free)
-Runtime SBI Version       : 1.0
-     
-=======
 Firmware Base             : 0x40780000
 Firmware Size             : 376 KB
 Firmware RW Offset        : 0x40000
@@ -416,28 +344,11 @@ Firmware Heap Offset      : 0x52000
 Firmware Heap Size        : 48 KB (total), 3 KB (reserved), 8 KB (used), 36 KB (free)
 Firmware Scratch Size     : 4096 B (total), 452 B (used), 3644 B (free)
 Runtime SBI Version       : 1.0
-
->>>>>>> c1944cc36f01b0306d8c614b591b9d9dcd0a59f3
 Domain0 Name              : root
 Domain0 Boot HART         : 0
 Domain0 HARTs             : 0*,1*,2*,3*,4*,5*,6*,7*
 Domain0 Region00          : 0xf0018000-0xf001bfff M: (I,R,W) S/U: ()
 Domain0 Region01          : 0xf0010000-0xf0017fff M: (I,R,W) S/U: ()
-<<<<<<< HEAD
-Domain0 Region02          : 0x40740000-0x4075ffff M: (R,W) S/U: ()
-Domain0 Region03          : 0x40700000-0x4073ffff M: (R,X) S/U: ()
-Domain0 Region04          : 0x00000000-0xffffffff M: (R,W,X) S/U: (R,W,X)
-Domain0 Next Address      : 0x40000000
-Domain0 Next Arg1         : 0x40ef0000
-Domain0 Next Mode         : S-mode
-Domain0 SysReset          : yes
-Domain0 SysSuspend        : yes
- 
-Boot HART ID              : 0
-Boot HART Domain          : root
-Boot HART Priv Version    : unknown 
-Boot HART Base ISA        : rv32ima 
-=======
 Domain0 Region02          : 0x407c0000-0x407dffff M: (R,W) S/U: ()
 Domain0 Region03          : 0x40780000-0x407bffff M: (R,X) S/U: ()
 Domain0 Region04          : 0x00000000-0xffffffff M: (R,W,X) S/U: (R,W,X)
@@ -451,7 +362,6 @@ Boot HART ID              : 0
 Boot HART Domain          : root
 Boot HART Priv Version    : unknown
 Boot HART Base ISA        : rv32ima
->>>>>>> c1944cc36f01b0306d8c614b591b9d9dcd0a59f3
 Boot HART ISA Extensions  : zicntr
 Boot HART PMP Count       : 0
 Boot HART PMP Granularity : 0
@@ -459,25 +369,12 @@ Boot HART PMP Address Bits: 0
 Boot HART MHPM Count      : 0
 Boot HART MIDELEG         : 0x00000222
 Boot HART MEDELEG         : 0x0000b109
-<<<<<<< HEAD
-[    0.000000] Linux version 6.12.0 (jmfriedt@mn2s-benchaba11) (riscv32-buildroot-linux-gnu-gcc.br_6
-=======
 [    0.000000] Linux version 6.12.0 (jmfriedt@vivado) (riscv32-buildroot-linux-uclibc-gcc.br_real (Buildroot -g25a4a02-dirty) 14.4.0, GNU ld (GNU Binutils) 2.46.1) #1 Sat Dec 19 13:49:06 UTC 2026
->>>>>>> c1944cc36f01b0306d8c614b591b9d9dcd0a59f3
 [    0.000000] Machine model: colognechip_gatemate_evb
 [    0.000000] SBI specification v1.0 detected
 [    0.000000] SBI implementation ID=0x1 Version=0x10003
 [    0.000000] SBI TIME extension detected
 [    0.000000] SBI IPI extension detected
-<<<<<<< HEAD
-...
-[    0.083812] pid_max: default: 32768 minimum: 301
-[    0.153065] Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
-[    0.174622] Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
-```
-after updating the ``boot.json`` in the first SD card partition, but then reboots, hinting
-at a memory access issue.
-=======
 [    0.000000] SBI RFENCE extension detected
 [    0.000000] earlycon: liteuart0 at I/O port 0x0 (options '')
 [    0.000000] Malformed early option 'console'
@@ -560,8 +457,6 @@ crond.reboot  lib32         mnt           run           usr
 dev           linuxrc       opt           sbin          var
 etc           lost+found    proc          sys
 ```
->>>>>>> c1944cc36f01b0306d8c614b591b9d9dcd0a59f3
-
 <img src="picture.jpg">
 
 using the serial port on top pins of PMODB (``/dev/ttyUSB2``) for the RISC-V console
