@@ -141,7 +141,7 @@ chips are used leading to a total of 16 MB, preventing the demonstration of the 
 on a 8 MB system. In order to only expose 8 MB, we must shrink the data bus width
 so that only one MT48LC4M16 is seen:
 ```
-sim.py --sdram-module MT48LC4M16 --sdram-data-width 16 --cpu-count=1
+python3 sim.py --sdram-module MT48LC4M16 --sdram-data-width 16 --cpu-count=1
 ```
 with the memory layout of
 ```
@@ -477,6 +477,3 @@ Kernel size can be further reduced from 4.3 MB to 3.66 MB by disabling:
 - SPI
 - Debug/kprobes/ftrace
 
-```
-python3 sim.py --sdram-module MT48LC4M16 --sdram-data-width 16 --sdcard images/sdcard.img
-```
