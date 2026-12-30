@@ -1,5 +1,7 @@
 # Custom SIMD adder for the Gatemate RISC-V softcore
 
+Tested with Buildroot 2026.11 (latest stable release as of December 2026).
+
 ## Synthesize the gateware
 
 ```
@@ -10,11 +12,30 @@ python3 make.py --board=colognechip_gatemate_evb --cpu-count=1 --rootfs mmcblk0p
 
 ## Simulate with Verilator
 
+Assuming a <a href="https://github.com/enjoy-digital/litex/wiki/Installation">functional LiteX install</a> is available:
 ```
 cd $HOME/litex/linux-on-litex-vexriscv
 python3 sim.py --with-simd
 ```
-stop (ESC) after the bootloader was started but before loading OpenSBI.
+stop (ESC) after the bootloader was started but before loading OpenSBI to access the command
+line interface of the bootloader, providing ``mem_read`` and ``mem_write``.
+
+## Fast boot with simplified /init
+
+Either
+```
+cp init linux-on-litex-vexriscv/buildroot/board/litex_vexriscv/rootfs_overlay/init
+chmod +x linux-on-litex-vexriscv/buildroot/board/litex_vexriscv/rootfs_overlay/init
+```
+before ``make`` in ``buildroot-2026.11`` to rebuild the rootfs with the simplified ``/init``,
+or copy this ``init`` into ``buildroot-2026.11/output/target/init`` to overwrite the default
+init script provided by Buildroot, and make to regenerate the root filesystem.
+
+## Simulate with Verilator: running GNU/Linux
+
+```
+python3 sim.py --with-simd --skip-bios-boot-menu
+```
 
 ## Unit test
 
