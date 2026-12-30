@@ -1,0 +1,25 @@
+#!/bin/sh
+# Fast boot init: mount essential filesystems and drop to shell
+# Skip BusyBox init and all rc scripts for minimal boot time
+
+# Mount essential virtual filesystems
+/bin/mount -t proc proc /proc 2>/dev/null
+/bin/mount -t sysfs sysfs /sys 2>/dev/null
+/bin/mount -t devtmpfs devtmpfs /dev 2>/dev/null
+
+# Mount tmpfs for /tmp and /run
+/bin/mount -t tmpfs tmpfs /tmp 2>/dev/null
+/bin/mount -t tmpfs tmpfs /run 2>/dev/null
+
+# Remount root filesystem read-write
+/bin/mount -o remount,rw / 2>/dev/null
+
+# Set up console
+if (exec 0</dev/console) 2>/dev/null; then
+    exec 0</dev/console
+    exec 1>/dev/console
+    exec 2>/dev/console
+fi
+
+# Drop to shell
+exec /bin/sh
