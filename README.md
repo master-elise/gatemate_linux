@@ -1,5 +1,7 @@
 # Linux on CologneChip Gatemate Evaluation Board
 
+## Results
+
 The challenge with running Linux on a 8 MB RAM evaluation board is that not only
 current Linux kernels are way larger than the allocated size with the default
 compilation option, but also that the bootloader (OpenSBI) is hardcoded to boot at
@@ -75,6 +77,13 @@ between Linux (Image) and the devicetree for the kernel to execute:
     "rv32.dtb"    : "0x406FF000",
     "opensbi.bin" : "0x40700000"
 }
+
+## Dependencies
+
+For running the simulation: ``sudo apt install libevent-dev libjson-c-dev device-tree-compiler``
+
+## Simulation: running GNU/Linux on the VexRiscV simulator
+
 ```
 Make sure the ``sim.py`` is loading the right JSON file: for example
 ```
