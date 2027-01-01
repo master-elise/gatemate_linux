@@ -80,7 +80,7 @@ between Linux (Image) and the devicetree for the kernel to execute:
 
 ## Dependencies
 
-For running the simulation: ``sudo apt install libevent-dev libjson-c-dev device-tree-compiler``
+For running the simulation: ``sudo apt install libevent-dev libjson-c-dev device-tree-compiler verilator``
 
 ## Simulation: running GNU/Linux on the VexRiscV simulator
 
